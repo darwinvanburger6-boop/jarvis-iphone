@@ -24,10 +24,10 @@ footer{text-align:center;color:#5f7c93;font-size:9px;letter-spacing:.12em;margin
 </style></head>
 <body><main>
 <header><span>PERSONAL ASSISTANT SYSTEM</span><span class="status" id="status">SYSTEM READY</span></header>
-<h1>J.A.R.V.I.S.</h1><div class="sub">INTELLIGENT COMMAND INTERFACE • V3.0</div>
+<h1>J.A.R.V.I.S.</h1><div class="sub">INTELLIGENT COMMAND INTERFACE • V3.1</div>
 <div class="hud"><div class="metric"><b id="clock">--:--</b><span>LOCAL TIME</span></div><div class="metric"><b id="date">---</b><span>DATE</span></div><div class="metric"><b id="voiceState">STANDBY</b><span>VOICE SYSTEM</span></div></div>
 <div class="orb-wrap"><div class="orb" id="orb"><div class="core"></div></div></div>
-<section class="panel"><div class="eyebrow">JARVIS ASSISTANT</div><div id="reply">Good day. All primary systems are standing by. How may I assist?</div><div id="heard" aria-live="polite">No request prepared.</div><div class="actions"><button class="primary" id="mic">🎙 Activate microphone</button><button id="speak">🔊 Read response</button></div></section>
+<section class="panel"><div class="eyebrow">JARVIS ASSISTANT</div><div id="reply">Good day. All primary systems are standing by. How may I assist?</div><div id="heard" aria-live="polite">No request prepared.</div><div class="actions"><button class="primary" id="mic">🎙 One-time voice input</button><button id="speak">🔊 Read response</button></div><div class="actions"><button id="wake">◉ Enable “Hey JARVIS”</button><button id="stopWake" disabled>■ Stop listening</button></div><p class="small" id="wakeNote">Wake phrase mode is opt-in. While this page stays open and the browser supports it, the microphone listens for “Hey JARVIS”. It stops when you leave the page or press Stop. Keep the page visible; background listening is not supported.</p></section>
 <section class="panel"><div class="eyebrow">COMMAND INPUT</div><textarea id="request" placeholder="Enter a command or question…"></textarea><div class="actions"><button class="primary" id="copy">Copy request</button><button id="chat">Open ChatGPT ↗</button></div><p class="small">JARVIS prepares your request for ChatGPT. It does not access your ChatGPT login or send messages automatically. Copy, then paste the request into ChatGPT.</p></section>
 <section class="panel"><div class="eyebrow">SMART COMMAND CENTRE</div><div class="grid">
 <button class="tile" data-cmd="Help me organise my priorities and plan my day."><strong>◈ Daily briefing</strong><span>Plan and prioritise</span></button>
@@ -38,7 +38,7 @@ footer{text-align:center;color:#5f7c93;font-size:9px;letter-spacing:.12em;margin
 <button class="tile" data-cmd="Give me a concise summary of today's major headlines, with sources."><strong>◎ News briefing</strong><span>Request current headlines</span></button>
 </div></section>
 <section class="panel"><div class="eyebrow">LOCAL MEMORY • RECENT REQUESTS</div><div id="history" class="history"><div class="small">Recent requests saved on this device will appear here.</div></div><div class="actions"><button id="clearHistory">Clear memory</button><button id="clearRequest">Clear input</button></div><p class="small">This is browser-local request history, not cloud or ChatGPT memory. Do not store passwords, private keys, or sensitive information.</p></section>
-<footer>JARVIS V3.0 • PERSONAL COMMAND INTERFACE</footer></main>
+<footer>JARVIS V3.1 • FOREGROUND VOICE MODE</footer></main>
 <script>
 const $=id=>document.getElementById(id),request=$('request'),reply=$('reply'),heard=$('heard'),orb=$('orb'),statusEl=$('status');let historyItems=[];
 try{historyItems=JSON.parse(localStorage.getItem('jarvisHistoryV3')||'[]');if(!Array.isArray(historyItems))historyItems=[];}catch(e){historyItems=[];}
