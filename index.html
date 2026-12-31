@@ -8,111 +8,78 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
 <link rel="manifest" href="manifest.webmanifest">
-<title>JARVIS</title>
+<title>JARVIS V2</title>
 <style>
-:root{color-scheme:dark;--bg:#050b16;--panel:#0b1728;--line:#173c59;--cyan:#59d9ff;--muted:#91a9bd}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 38%,#102a43 0,#071321 40%,#030812 78%);color:#eaf7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-main{max-width:680px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 28px)}
-header{display:flex;justify-content:space-between;align-items:center;letter-spacing:.22em;font-size:12px;color:var(--cyan)}.status{font-size:10px;color:#9db5c9;letter-spacing:.12em}
-h1{text-align:center;font-weight:300;letter-spacing:.34em;font-size:32px;margin:40px 0 5px}.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.25em}
-.orb-wrap{display:grid;place-items:center;margin:32px 0 25px}.orb{width:min(58vw,250px);aspect-ratio:1;border-radius:50%;border:1px solid #3dbde8;display:grid;place-items:center;position:relative;box-shadow:0 0 25px #28b9ed55,inset 0 0 35px #1685b455}
+:root{color-scheme:dark;--cyan:#59d9ff;--muted:#91a9bd;--line:#173c59}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 34%,#12304a 0,#071321 43%,#030812 82%);color:#eaf7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:700px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+header{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--cyan);font-size:11px;letter-spacing:.16em}.status{color:#a6c0d4;font-size:10px;text-align:right}
+h1{text-align:center;font-weight:300;letter-spacing:.3em;font-size:30px;margin:36px 0 5px}.sub{text-align:center;color:var(--muted);font-size:10px;letter-spacing:.23em}
+.orb-wrap{display:grid;place-items:center;margin:30px 0 24px}.orb{width:min(54vw,220px);aspect-ratio:1;border-radius:50%;border:1px solid #3dbde8;display:grid;place-items:center;position:relative;box-shadow:0 0 26px #28b9ed55,inset 0 0 35px #1685b455;transition:.25s}
 .orb:before,.orb:after{content:"";position:absolute;border:1px solid #39bde766;border-radius:50%;inset:13px;animation:pulse 3s ease-in-out infinite}.orb:after{inset:-12px;border-color:#39bde833;animation-delay:1.5s}
-.core{width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fcff,#53d6ff 18%,#0b5683 55%,#06182d 75%);box-shadow:0 0 32px #4ed6ff99}
-@keyframes pulse{50%{transform:scale(1.06);opacity:.35}}.orb.listening{border-color:#b5f5ff;box-shadow:0 0 45px #59d9ff99,inset 0 0 45px #1685b499}
-.panel{background:#091729cc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;backdrop-filter:blur(12px)}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--cyan);margin-bottom:9px}
-#reply{font-size:15px;line-height:1.5;min-height:48px;color:#d9eaf5}#heard{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px;overflow-wrap:anywhere}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}button{border:1px solid #286184;background:linear-gradient(135deg,#102c45,#0a1b2d);color:#eafaff;border-radius:12px;padding:14px 10px;font-size:13px;font-weight:600}
-button.primary{background:linear-gradient(135deg,#087da8,#12476c);border-color:#55d5ff}button:active{transform:scale(.98)}button:disabled{opacity:.45}
-.hint{text-align:center;color:#7f9ab0;font-size:11px;line-height:1.5;margin-top:16px}
-footer{text-align:center;color:#5f7c93;font-size:10px;letter-spacing:.1em;margin-top:24px}
-@media(min-width:600px){main{padding-top:40px}}
+.core{width:43%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fcff,#53d6ff 18%,#0b5683 55%,#06182d 75%);box-shadow:0 0 32px #4ed6ff99}
+@keyframes pulse{50%{transform:scale(1.07);opacity:.32}}.orb.active{box-shadow:0 0 55px #59d9ffbb,inset 0 0 45px #1685b499;transform:scale(1.025)}.orb.speaking{border-color:#d0fbff}
+.panel{background:#091729df;border:1px solid var(--line);border-radius:16px;padding:15px;margin:13px 0;backdrop-filter:blur(12px)}.eyebrow{font-size:10px;letter-spacing:.19em;color:var(--cyan);margin-bottom:9px}
+#reply{font-size:14px;line-height:1.55;min-height:44px;color:#d9eaf5}#heard{font-size:12px;color:var(--muted);min-height:20px;margin-top:8px;overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}button{border:1px solid #286184;background:linear-gradient(135deg,#102c45,#0a1b2d);color:#eafaff;border-radius:11px;padding:13px 8px;font-size:12px;font-weight:600}button.primary{background:linear-gradient(135deg,#087da8,#12476c);border-color:#55d5ff}button:disabled{opacity:.4}
+textarea{width:100%;min-height:78px;resize:vertical;background:#06111f;color:#eaf7ff;border:1px solid #214c69;border-radius:10px;padding:11px;font:14px/1.45 inherit}
+.small{font-size:10px;color:#7f9ab0;line-height:1.5}.history{display:flex;flex-direction:column;gap:8px}.item{border:1px solid #173c59;border-radius:10px;padding:10px;font-size:12px;line-height:1.4;color:#c8ddeb;overflow-wrap:anywhere}.item time{display:block;color:#7796ad;font-size:10px;margin-bottom:4px}
+footer{text-align:center;color:#5f7c93;font-size:10px;letter-spacing:.1em;margin-top:22px}
 </style>
 </head>
 <body>
 <main>
-<header><span>STARK-STYLE INTERFACE</span><span class="status" id="status">SYSTEM READY</span></header>
-<h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL ASSISTANT INTERFACE</div>
+<header><span>PERSONAL ASSISTANT SYSTEM</span><span class="status" id="status">SYSTEM READY</span></header>
+<h1>J.A.R.V.I.S.</h1><div class="sub">CHATGPT HANDOFF • VERSION 2.0</div>
 <div class="orb-wrap"><div class="orb" id="orb"><div class="core"></div></div></div>
 <section class="panel">
 <div class="eyebrow">ASSISTANT</div>
-<div id="reply">Good day. JARVIS is online. Tap the microphone, dictate a request, then copy it into ChatGPT for an intelligent response.</div>
-<div id="heard" aria-live="polite">Your spoken request will appear here.</div>
-<div class="actions">
-<button class="primary" id="mic">🎙 Speak to JARVIS</button>
-<button id="copy" disabled>Copy request</button>
-<button id="chat">Open ChatGPT ↗</button>
-<button id="clear">Clear request</button>
-</div>
+<div id="reply">Good day. JARVIS is ready. Speak or type a request, then send it to ChatGPT securely.</div>
+<div id="heard" aria-live="polite">No request prepared.</div>
+<div class="actions"><button class="primary" id="mic">🎙 Speak</button><button id="speak">🔊 Read status</button></div>
+</section>
+<section class="panel">
+<div class="eyebrow">REQUEST FOR CHATGPT</div>
+<textarea id="request" placeholder="Speak or type your request here…"></textarea>
+<div class="actions"><button class="primary" id="copy">Copy request</button><button id="chat">Open ChatGPT ↗</button></div>
+<p class="small">JARVIS prepares your text but does not access your ChatGPT login or send messages automatically. Paste the copied request into ChatGPT.</p>
 </section>
 <section class="panel">
 <div class="eyebrow">QUICK COMMANDS</div>
 <div class="actions">
 <button data-cmd="What can you help me with?">Capabilities</button>
 <button data-cmd="Tell me a short, interesting fact.">Interesting fact</button>
+<button data-cmd="Help me plan my day.">Plan my day</button>
+<button data-cmd="Explain a topic in simple terms.">Explain something</button>
 </div>
 </section>
-<div class="hint">Voice recognition depends on Safari and device support. JARVIS does not access your ChatGPT login or send data automatically. Copy your request, then paste it into ChatGPT.</div>
-<footer>JARVIS • CHATGPT WORKFLOW • V1.1</footer>
+<section class="panel">
+<div class="eyebrow">LOCAL REQUEST HISTORY</div>
+<div id="history" class="history"><div class="small">Your recent prepared requests will appear here on this device.</div></div>
+<div class="actions"><button id="clearHistory">Clear history</button><button id="clearRequest">Clear request</button></div>
+<p class="small">History is stored locally in this browser on this device. Avoid saving passwords, private keys, or sensitive information here.</p>
+</section>
+<footer>JARVIS • V2.0 • SECURE CHATGPT WORKFLOW</footer>
 </main>
 <script>
-const reply=document.getElementById('reply');
-const heard=document.getElementById('heard');
-const statusEl=document.getElementById('status');
-const orb=document.getElementById('orb');
-const copyBtn=document.getElementById('copy');
-let latestRequest='';
-function setRequest(text){
- latestRequest=text;
- heard.textContent=text ? 'Request: '+text : 'Your spoken request will appear here.';
- copyBtn.disabled=!text;
-}
-function say(text){
- reply.textContent=text;
- if('speechSynthesis' in window){
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang='en-GB';u.rate=.94;speechSynthesis.speak(u);
- }
-}
-document.getElementById('chat').onclick=()=>window.open('https://chatgpt.com','_blank','noopener');
-document.getElementById('copy').onclick=async()=>{
- if(!latestRequest)return;
- try{
-  await navigator.clipboard.writeText(latestRequest);
-  say('Request copied. Open ChatGPT and paste it into the message box.');
- }catch(e){
-  say('Automatic copying was unavailable. Select and copy the request shown above, then paste it into ChatGPT.');
- }
-};
-document.getElementById('clear').onclick=()=>{setRequest('');say('Request cleared. Ready when you are.');};
-document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{
- setRequest(b.dataset.cmd);
- say('Your request is ready. Tap Copy request, then open ChatGPT and paste it.');
-});
+const $=id=>document.getElementById(id);
+const request=$('request'),reply=$('reply'),heard=$('heard'),orb=$('orb'),statusEl=$('status');
+let historyItems=[];
+try{historyItems=JSON.parse(localStorage.getItem('jarvisHistoryV2')||'[]');if(!Array.isArray(historyItems))historyItems=[];}catch(e){historyItems=[];}
+function renderHistory(){const root=$('history');root.textContent='';if(!historyItems.length){const p=document.createElement('div');p.className='small';p.textContent='Your recent prepared requests will appear here on this device.';root.appendChild(p);return;}historyItems.slice(0,8).forEach(item=>{const div=document.createElement('div');div.className='item';const time=document.createElement('time');time.textContent=item.time;const body=document.createElement('div');body.textContent=item.text;div.append(time,body);div.onclick=()=>{request.value=item.text;heard.textContent='Request restored from local history.';};root.appendChild(div);});}
+function saveHistory(text){if(!text.trim())return;historyItems.unshift({text:text.trim(),time:new Date().toLocaleString()});historyItems=historyItems.slice(0,8);try{localStorage.setItem('jarvisHistoryV2',JSON.stringify(historyItems));}catch(e){}renderHistory();}
+function say(text){reply.textContent=text;statusEl.textContent='VOICE OUTPUT';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.92;u.pitch=1;const voices=speechSynthesis.getVoices();const british=voices.find(v=>/^en-GB/i.test(v.lang));if(british)u.voice=british;u.onend=()=>{statusEl.textContent='SYSTEM READY';orb.classList.remove('speaking');};u.onerror=()=>{statusEl.textContent='SYSTEM READY';orb.classList.remove('speaking');};orb.classList.add('speaking');speechSynthesis.speak(u);}else statusEl.textContent='SYSTEM READY';}
+function setRequest(text){request.value=text;heard.textContent=text?'Request prepared. Review it, then copy it into ChatGPT.':'No request prepared.';}
+$('copy').onclick=async()=>{const text=request.value.trim();if(!text){say('There is no request to copy yet.');return;}try{await navigator.clipboard.writeText(text);saveHistory(text);say('Request copied. Open ChatGPT and paste it into the message box.');}catch(e){heard.textContent='Copy was blocked. Press and hold the text, then choose Copy.';say('Please copy the request from the text box manually.');}};
+$('chat').onclick=()=>window.open('https://chatgpt.com','_blank','noopener');
+$('speak').onclick=()=>say(reply.textContent);
+$('clearRequest').onclick=()=>{setRequest('');say('Request cleared. Ready when you are.');};
+$('clearHistory').onclick=()=>{historyItems=[];try{localStorage.removeItem('jarvisHistoryV2');}catch(e){}renderHistory();say('Local request history cleared.');};
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{setRequest(b.dataset.cmd);say('Your request is ready. Copy it and paste it into ChatGPT.');});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-document.getElementById('mic').onclick=()=>{
- if(!SpeechRecognition){
-  say('Voice recognition is not available in this browser. You can type a request in ChatGPT or use ChatGPT Voice.');
-  return;
- }
- const rec=new SpeechRecognition();
- rec.lang='en-GB';rec.interimResults=false;rec.maxAlternatives=1;
- statusEl.textContent='LISTENING';orb.classList.add('listening');heard.textContent='Listening…';
- rec.onresult=e=>{
-  const t=e.results[0][0].transcript;
-  setRequest(t);
-  say('Request captured. Tap Copy request, then open ChatGPT and paste it to receive an answer.');
- };
- rec.onerror=()=>{
-  heard.textContent='Microphone unavailable or permission denied.';
-  statusEl.textContent='SYSTEM READY';orb.classList.remove('listening');
- };
- rec.onend=()=>{statusEl.textContent='SYSTEM READY';orb.classList.remove('listening');};
- try{rec.start();}catch(e){statusEl.textContent='SYSTEM READY';orb.classList.remove('listening');}
-};
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){
- navigator.serviceWorker.register('./sw.js').catch(()=>{});
-}
+$('mic').onclick=()=>{if(!SpeechRecognition){say('Voice recognition is not available in this browser. You can type your request above or use ChatGPT Voice.');return;}const rec=new SpeechRecognition();rec.lang='en-GB';rec.interimResults=false;rec.maxAlternatives=1;statusEl.textContent='LISTENING';orb.classList.add('active');heard.textContent='Listening…';rec.onresult=e=>{setRequest(e.results[0][0].transcript);say('I have captured your request. Review it, then copy it into ChatGPT.');};rec.onerror=()=>{heard.textContent='Microphone unavailable or permission denied.';statusEl.textContent='SYSTEM READY';orb.classList.remove('active');};rec.onend=()=>{if(statusEl.textContent==='LISTENING')statusEl.textContent='SYSTEM READY';orb.classList.remove('active');};try{rec.start();}catch(e){statusEl.textContent='SYSTEM READY';orb.classList.remove('active');}};
+renderHistory();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
 </html>
