@@ -24,7 +24,7 @@ footer{text-align:center;color:#5f7c93;font-size:9px;letter-spacing:.12em;margin
 </style></head>
 <body><main>
 <header><span>PERSONAL ASSISTANT SYSTEM</span><span class="status" id="status">SYSTEM READY</span></header>
-<h1>J.A.R.V.I.S.</h1><div class="sub">INTELLIGENT COMMAND INTERFACE • V3.1</div>
+<h1>J.A.R.V.I.S.</h1><div class="sub">INTELLIGENT COMMAND INTERFACE • V3.2</div>
 <div class="hud"><div class="metric"><b id="clock">--:--</b><span>LOCAL TIME</span></div><div class="metric"><b id="date">---</b><span>DATE</span></div><div class="metric"><b id="voiceState">STANDBY</b><span>VOICE SYSTEM</span></div></div>
 <div class="orb-wrap"><div class="orb" id="orb"><div class="core"></div></div></div>
 <section class="panel"><div class="eyebrow">JARVIS ASSISTANT</div><div id="reply">Good day. All primary systems are standing by. How may I assist?</div><div id="heard" aria-live="polite">No request prepared.</div><div class="actions"><button class="primary" id="mic">🎙 One-time voice input</button><button id="speak">🔊 Read response</button></div><div class="actions"><button id="wake">◉ Enable “Hey JARVIS”</button><button id="stopWake" disabled>■ Stop listening</button></div><p class="small" id="wakeNote">Wake phrase mode is opt-in. While this page stays open and the browser supports it, the microphone listens for “Hey JARVIS”. It stops when you leave the page or press Stop. Keep the page visible; background listening is not supported.</p></section>
@@ -38,7 +38,7 @@ footer{text-align:center;color:#5f7c93;font-size:9px;letter-spacing:.12em;margin
 <button class="tile" data-cmd="Give me a concise summary of today's major headlines, with sources."><strong>◎ News briefing</strong><span>Request current headlines</span></button>
 </div></section>
 <section class="panel"><div class="eyebrow">LOCAL MEMORY • RECENT REQUESTS</div><div id="history" class="history"><div class="small">Recent requests saved on this device will appear here.</div></div><div class="actions"><button id="clearHistory">Clear memory</button><button id="clearRequest">Clear input</button></div><p class="small">This is browser-local request history, not cloud or ChatGPT memory. Do not store passwords, private keys, or sensitive information.</p></section>
-<footer>JARVIS V3.1 • FOREGROUND VOICE MODE</footer></main>
+<footer>JARVIS V3.2 • VOICE MODE REPAIRED</footer></main>
 <script>
 const $=id=>document.getElementById(id),request=$('request'),reply=$('reply'),heard=$('heard'),orb=$('orb'),statusEl=$('status');let historyItems=[];
 try{historyItems=JSON.parse(localStorage.getItem('jarvisHistoryV3')||'[]');if(!Array.isArray(historyItems))historyItems=[];}catch(e){historyItems=[];}
@@ -53,6 +53,71 @@ $('clearRequest').onclick=()=>{setRequest('');say('Command input cleared. Ready 
 $('clearHistory').onclick=()=>{historyItems=[];try{localStorage.removeItem('jarvisHistoryV3');}catch(e){}renderHistory();say('Local request memory cleared.');};
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{setRequest(b.dataset.cmd);say('Command prepared. Copy it and paste it into ChatGPT.');});
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-$('mic').onclick=()=>{if(!Recognition){say('Voice recognition is not available in this browser. You can type a request or use ChatGPT Voice.');return;}const rec=new Recognition();rec.lang='en-GB';rec.interimResults=false;rec.maxAlternatives=1;statusEl.textContent='LISTENING';$('voiceState').textContent='LISTENING';orb.classList.add('active');heard.textContent='Listening…';rec.onresult=e=>{setRequest(e.results[0][0].transcript);say('I have captured your request. Review it, then copy it into ChatGPT.');};rec.onerror=()=>{heard.textContent='Microphone unavailable or permission denied.';statusEl.textContent='SYSTEM READY';$('voiceState').textContent='STANDBY';orb.classList.remove('active');};rec.onend=()=>{if(statusEl.textContent==='LISTENING'){statusEl.textContent='SYSTEM READY';$('voiceState').textContent='STANDBY';}orb.classList.remove('active');};try{rec.start();}catch(e){statusEl.textContent='SYSTEM READY';$('voiceState').textContent='STANDBY';orb.classList.remove('active');}};
+let wakeEnabled=false,wakeRecognition=null,wakeRestartTimer=null,awaitingCommand=false,oneShotRecognition=null;
+function voiceStatus(label,system='SYSTEM READY'){ $('voiceState').textContent=label; statusEl.textContent=system; }
+function stopWake(message='Wake listening stopped. The microphone is off.'){
+  wakeEnabled=false; awaitingCommand=false;
+  if(wakeRestartTimer)clearTimeout(wakeRestartTimer);
+  if(wakeRecognition){const old=wakeRecognition;wakeRecognition=null;try{old.onend=null;old.stop();}catch(e){}}
+  $('wake').disabled=false;$('stopWake').disabled=true;orb.classList.remove('active');
+  voiceStatus('STANDBY');$('wakeNote').textContent=message;
+}
+function startWake(){
+  if(!Recognition){$('wakeNote').textContent='This browser does not support continuous speech recognition. Use one-time voice input or ChatGPT Voice.';return;}
+  if(wakeEnabled)return;
+  if(oneShotRecognition){try{oneShotRecognition.stop();}catch(e){}oneShotRecognition=null;}
+  wakeEnabled=true;awaitingCommand=false;$('wake').disabled=true;$('stopWake').disabled=false;
+  $('wakeNote').textContent='Listening for “Hey JARVIS” while this page remains open. After the wake phrase, say your request. Press Stop to switch the microphone off.';
+  voiceStatus('WAKE ON','LISTENING FOR WAKE PHRASE');
+  function listen(){
+    if(!wakeEnabled)return;
+    const rec=new Recognition();wakeRecognition=rec;rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onresult=e=>{
+      let textNow='';
+      for(let i=e.resultIndex;i<e.results.length;i++){textNow+=e.results[i][0].transcript+' ';}
+      textNow=textNow.trim();if(!textNow)return;
+      const lower=textNow.toLowerCase();
+      const match=lower.match(/hey\s+jarvis[,.! ]*([\s\S]*)/i);
+      if(match){
+        const command=(match[1]||'').trim();
+        if(command){
+          setRequest(command);awaitingCommand=false;heard.textContent='Wake phrase detected. Request captured.';voiceStatus('REQUEST READY','REQUEST CAPTURED');
+          orb.classList.remove('active');say('I have captured your request. Review it, then copy it into ChatGPT.');
+        }else{
+          awaitingCommand=true;heard.textContent='Hey JARVIS detected. Please say your command.';voiceStatus('YOUR TURN','COMMAND LISTENING');
+        }
+      }else if(awaitingCommand){
+        const finalResult=e.results[e.results.length-1];
+        if(finalResult&&finalResult.isFinal){setRequest(textNow);awaitingCommand=false;voiceStatus('REQUEST READY','REQUEST CAPTURED');say('I have captured your request. Review it, then copy it into ChatGPT.');}
+      }
+    };
+    rec.onerror=e=>{
+      if(!wakeEnabled)return;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){
+        stopWake('Microphone access failed or was denied. Check your browser microphone permission, then try again.');
+      }else if(e.error!=='no-speech'&&e.error!=='aborted'){
+        $('wakeNote').textContent='Voice recognition interrupted ('+e.error+'). JARVIS will try to reconnect while this page remains open.';
+      }
+    };
+    rec.onend=()=>{
+      if(wakeRecognition===rec)wakeRecognition=null;
+      if(wakeEnabled){wakeRestartTimer=setTimeout(()=>{if(wakeEnabled)listen();},700);}
+    };
+    try{rec.start();}catch(e){if(wakeEnabled){wakeRestartTimer=setTimeout(()=>{if(wakeEnabled)listen();},1200);}}
+  }
+  listen();
+}
+$('wake').onclick=startWake;$('stopWake').onclick=()=>stopWake();
+window.addEventListener('pagehide',()=>{wakeEnabled=false;if(wakeRestartTimer)clearTimeout(wakeRestartTimer);if(wakeRecognition){try{wakeRecognition.stop();}catch(e){}}});
+$('mic').onclick=()=>{
+  if(!Recognition){say('Voice recognition is not available in this browser. You can type a request or use ChatGPT Voice.');return;}
+  if(wakeEnabled){stopWake('Wake listening paused for one-time voice input.');}
+  const rec=new Recognition();oneShotRecognition=rec;rec.lang='en-GB';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+  voiceStatus('LISTENING','VOICE INPUT');orb.classList.add('active');heard.textContent='Listening for one request…';
+  rec.onresult=e=>{setRequest(e.results[0][0].transcript);voiceStatus('REQUEST READY','REQUEST CAPTURED');say('I have captured your request. Review it, then copy it into ChatGPT.');};
+  rec.onerror=()=>{heard.textContent='Microphone unavailable or permission denied.';voiceStatus('STANDBY');orb.classList.remove('active');};
+  rec.onend=()=>{oneShotRecognition=null;orb.classList.remove('active');if(statusEl.textContent==='VOICE INPUT')voiceStatus('STANDBY');};
+  try{rec.start();}catch(e){oneShotRecognition=null;voiceStatus('STANDBY');orb.classList.remove('active');heard.textContent='Could not start microphone. Check browser permission.';}
+};
 renderHistory();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
