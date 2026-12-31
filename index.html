@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050b16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JARVIS">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>JARVIS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050b16;--panel:#0b1728;--line:#173c59;--cyan:#59d9ff;--muted:#91a9bd}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 38%,#102a43 0,#071321 40%,#030812 78%);color:#eaf7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    main{max-width:680px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+    header{display:flex;justify-content:space-between;align-items:center;letter-spacing:.22em;font-size:12px;color:var(--cyan)}
+    .status{font-size:10px;color:#9db5c9;letter-spacing:.12em}
+    h1{text-align:center;font-weight:300;letter-spacing:.34em;font-size:32px;margin:40px 0 5px}
+    .sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.25em}
+    .orb-wrap{display:grid;place-items:center;margin:32px 0 25px}
+    .orb{width:min(58vw,250px);aspect-ratio:1;border-radius:50%;border:1px solid #3dbde8;display:grid;place-items:center;position:relative;box-shadow:0 0 25px #28b9ed55,inset 0 0 35px #1685b455}
+    .orb:before,.orb:after{content:"";position:absolute;border:1px solid #39bde766;border-radius:50%;inset:13px;animation:pulse 3s ease-in-out infinite}
+    .orb:after{inset:-12px;border-color:#39bde833;animation-delay:1.5s}
+    .core{width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fcff,#53d6ff 18%,#0b5683 55%,#06182d 75%);box-shadow:0 0 32px #4ed6ff99}
+    @keyframes pulse{50%{transform:scale(1.06);opacity:.35}}
+    .orb.listening{border-color:#b5f5ff;box-shadow:0 0 45px #59d9ff99,inset 0 0 45px #1685b499}
+    .panel{background:#091729cc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;backdrop-filter:blur(12px)}
+    .eyebrow{font-size:10px;letter-spacing:.2em;color:var(--cyan);margin-bottom:9px}
+    #reply{font-size:15px;line-height:1.5;min-height:48px;color:#d9eaf5}
+    #heard{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    button{border:1px solid #286184;background:linear-gradient(135deg,#102c45,#0a1b2d);color:#eafaff;border-radius:12px;padding:14px 10px;font-size:13px;font-weight:600}
+    button.primary{background:linear-gradient(135deg,#087da8,#12476c);border-color:#55d5ff}
+    button:active{transform:scale(.98)}
+    .hint{text-align:center;color:#7f9ab0;font-size:11px;line-height:1.5;margin-top:16px}
+    footer{text-align:center;color:#5f7c93;font-size:10px;letter-spacing:.1em;margin-top:24px}
+    @media(min-width:600px){main{padding-top:40px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span>STARK-STYLE INTERFACE</span><span class="status" id="status">SYSTEM READY</span></header>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="sub">PERSONAL ASSISTANT INTERFACE</div>
+  <div class="orb-wrap"><div class="orb" id="orb"><div class="core"></div></div></div>
+  <section class="panel">
+    <div class="eyebrow">ASSISTANT</div>
+    <div id="reply">Good day. JARVIS interface is online. Use the microphone to dictate a request, or open ChatGPT for a full AI conversation.</div>
+    <div id="heard"></div>
+    <div class="actions">
+      <button class="primary" id="mic">🎙 Speak to JARVIS</button>
+      <button id="chat">Open ChatGPT ↗</button>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">QUICK COMMANDS</div>
+    <div class="actions">
+      <button data-cmd="What can you help me with?">Capabilities</button>
+      <button data-cmd="Tell me a short, interesting fact.">Interesting fact</button>
+    </div>
+  </section>
+  <div class="hint">Voice recognition depends on Safari and device support. For full GPT-6 conversations, use the Open ChatGPT control.</div>
+  <footer>JARVIS • PERSONAL INTERFACE • V1.0</footer>
+</main>
+<script>
+const reply=document.getElementById('reply'), heard=document.getElementById('heard'), statusEl=document.getElementById('status'), orb=document.getElementById('orb');
+function say(text){reply.textContent=text; if('speechSynthesis' in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.94;speechSynthesis.speak(u)}}
+document.getElementById('chat').onclick=()=>window.open('https://chatgpt.com','_blank','noopener');
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>say(b.dataset.cmd+' For a complete answer, please continue in ChatGPT.'));
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').onclick=()=>{
+ if(!SpeechRecognition){say('Voice recognition is not available in this browser. Please use the microphone in ChatGPT Voice.');return}
+ const rec=new SpeechRecognition();rec.lang='en-GB';rec.interimResults=false;rec.maxAlternatives=1;
+ statusEl.textContent='LISTENING';orb.classList.add('listening');heard.textContent='Listening…';
+ rec.onresult=e=>{const t=e.results[0][0].transcript;heard.textContent='You said: '+t;say('I heard: '+t+'. Open ChatGPT to have JARVIS answer this request with full AI capabilities.')};
+ rec.onerror=()=>{heard.textContent='Microphone unavailable or permission denied.';statusEl.textContent='SYSTEM READY';orb.classList.remove('listening')};
+ rec.onend=()=>{statusEl.textContent='SYSTEM READY';orb.classList.remove('listening')};
+ try{rec.start()}catch(e){statusEl.textContent='SYSTEM READY';orb.classList.remove('listening')}
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
